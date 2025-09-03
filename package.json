@@ -1,0 +1,27 @@
+{
+  "name": "confluence-integration",
+  "version": "1.0.0",
+  "description": "Atlassian Confluence Wiki Integration",
+  "main": "confluence-integration-example.js",
+  "scripts": {
+    "start": "node confluence-integration-example.js",
+    "test": "node test-confluence.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "form-data": "^4.0.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "keywords": [
+    "confluence",
+    "atlassian",
+    "wiki",
+    "api",
+    "integration"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

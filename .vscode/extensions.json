@@ -1,0 +1,35 @@
+{
+  "recommendations": [
+    // === THEMES & ICONS ===
+    "github.github-vscode-theme",
+    "pkief.material-icon-theme",
+    "zhuangtongfa.material-theme",
+    "ms-vscode.theme-tomorrowkit",
+
+    // === LANGUAGE SUPPORT ===
+    "ms-python.python",
+    "ms-python.pylint",
+    "ms-vscode.vscode-typescript-next",
+    "bradlc.vscode-tailwindcss",
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+
+    // === PRODUCTIVITY ===
+    "ms-vscode.vscode-json",
+    "redhat.vscode-yaml",
+    "ms-vscode.hexeditor",
+    "streetsidesoftware.code-spell-checker",
+    "gruntfuggly.todo-tree",
+
+    // === GIT & VERSION CONTROL ===
+    "eamodio.gitlens",
+    "github.vscode-pull-request-github",
+
+    // === UTILITIES ===
+    "christian-kohler.path-intellisense",
+    "formulahendry.auto-rename-tag",
+    "ms-vscode.live-server",
+    "rangav.vscode-thunder-client"
+  ],
+  "unwantedRecommendations": ["ms-vscode.vscode-typescript", "hookyqr.beautify"]
+}

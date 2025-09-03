@@ -1,0 +1,11 @@
+# Keep all workspace settings but ignore some runtime files
+!settings.json
+!keybindings.json
+!tasks.json
+!launch.json
+!extensions.json
+!*.code-snippets
+
+# Ignore user-specific files
+*.code-workspace
+.history/

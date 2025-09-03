@@ -1,3 +1,5 @@
+import * as fs from "fs/promises";
+import * as path from "path";
 import winston from "winston";
 import { SnowflakeExecutor } from "./snowflake-executor";
 import { TaskExecutor } from "./task-executor";
@@ -213,6 +215,45 @@ export class SnowflakeTaskSDK {
   /**
    * Create a simple task configuration
    */
+  /**
+   * Discover all task directories in a given directory
+   * Now supports both task.json mode and simple SQL-only mode
+   */
+  async discoverTasks(tasksDir: string): Promise<string[]> {
+    try {
+      const entries = await fs.readdir(tasksDir, { withFileTypes: true });
+      const tasks: string[] = [];
+
+      for (const entry of entries) {
+        if (entry.isDirectory()) {
+          const taskPath = path.join(tasksDir, entry.name);
+          const taskConfigPath = path.join(taskPath, "task.json");
+          const sqlDir = path.join(taskPath, "sql");
+          const mainSqlPath = path.join(sqlDir, "main.sql");
+
+          try {
+            // Check if it has task.json (original mode)
+            await fs.access(taskConfigPath);
+            tasks.push(taskPath);
+          } catch {
+            try {
+              // Check if it has sql/main.sql (simplified mode)
+              await fs.access(mainSqlPath);
+              tasks.push(taskPath);
+            } catch {
+              // Skip directories without task.json or sql/main.sql
+            }
+          }
+        }
+      }
+
+      return tasks.sort();
+    } catch (error) {
+      this.logger.error(`Failed to discover tasks: ${error}`);
+      return [];
+    }
+  }
+
   static createTaskConfig(options: {
     description: string;
     owner: string;

@@ -1,0 +1,29 @@
+{
+  "description": "REPLACE_WITH_YOUR_DESCRIPTION",
+  "owner": "REPLACE_WITH_YOUR_TEAM",
+  "contact": "REPLACE_WITH_YOUR_EMAIL@autodesk.com",
+  "executable": true,
+  "schedule": "manual",
+  "execution_script": "generic_executor.py",
+  "environments": ["dev"],
+  "dependencies": [],
+  "snowflake": {
+    "database": "ADP_WORKSPACES",
+    "schema": "PARTNER_WEB_SERVICES_PRIVATE",
+    "objects": [
+      {
+        "type": "procedure",
+        "name": "SP_YOUR_PROCEDURE_NAME",
+        "sql_file": "main.sql"
+      }
+    ]
+  },
+  "monitoring": {
+    "enabled": true,
+    "alerts": {
+      "on_failure": true,
+      "on_success": false
+    }
+  },
+  "tags": ["generic"]
+}

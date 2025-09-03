@@ -1,0 +1,265 @@
+{
+  // === YOUR EXISTING CONFIG ===
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+  "editor.codeActionsOnSave": {
+    "editor.defaultFormatter": "rvest.vs-code-prettier-eslint",
+    "editor.formatOnType": "never",
+    "editor.formatOnPaste": "explicit",
+    "editor.formatOnSave": "explicit",
+    "editor.formatOnSaveMode": "file",
+    "files.autoSave": "onFocusChange",
+    "vs-code-prettier-eslint.prettierLast": "never"
+  },
+
+  // === THEME & APPEARANCE ===
+  "workbench.colorTheme": "GitHub Light Default",
+  "workbench.iconTheme": "material-icon-theme",
+  "workbench.productIconTheme": "material-product-icons",
+
+  // === FONT CUSTOMIZATION ===
+  "editor.fontFamily": "'JetBrains Mono', 'SF Mono', 'Fira Code', Monaco, monospace",
+  "editor.fontSize": 15,
+  "editor.fontWeight": "400",
+  "editor.lineHeight": 1.6,
+  "editor.fontLigatures": true,
+  "terminal.integrated.fontFamily": "'JetBrains Mono', monospace",
+  "terminal.integrated.fontSize": 14,
+
+  // === EDITOR APPEARANCE ===
+  "editor.cursorStyle": "line",
+  "editor.cursorWidth": 2,
+  "editor.cursorBlinking": "smooth",
+  "editor.lineNumbers": "on",
+  "editor.renderWhitespace": "boundary",
+  "editor.renderLineHighlight": "gutter",
+  "editor.showFoldingControls": "mouseover",
+  "editor.smoothScrolling": true,
+  "editor.cursorSmoothCaretAnimation": "on",
+  "editor.bracketPairColorization.enabled": true,
+  "editor.guides.bracketPairs": "active",
+
+  // === INDENTATION & SPACING ===
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.detectIndentation": true,
+  "editor.wordWrap": "bounded",
+  "editor.wordWrapColumn": 100,
+
+  // === MINIMAP ===
+  "editor.minimap.enabled": true,
+  "editor.minimap.size": "fit",
+  "editor.minimap.showSlider": "always",
+  "editor.minimap.renderCharacters": false,
+  "editor.minimap.maxColumn": 120,
+
+  // === SIDEBAR & LAYOUT ===
+  "workbench.sidebar.location": "left",
+  "workbench.panel.defaultLocation": "bottom",
+  "workbench.statusBar.visible": true,
+  "breadcrumbs.enabled": true,
+
+  // === TERMINAL ===
+  "terminal.integrated.cursorStyle": "line",
+  "terminal.integrated.cursorBlinking": true,
+  "terminal.integrated.rightClickBehavior": "paste",
+
+  // === EXPLORER ===
+  "explorer.compactFolders": false,
+  "explorer.confirmDelete": false,
+  "explorer.confirmDragAndDrop": false,
+
+  // === CUSTOM COLOR OVERRIDES ===
+  "workbench.colorCustomizations": {
+    "editor.background": "#ffffff",
+    "sideBar.background": "#f6f8fa",
+    "activityBar.background": "#f6f8fa",
+    "panel.background": "#f6f8fa",
+    "terminal.background": "#ffffff",
+    "titleBar.activeBackground": "#f6f8fa",
+    "statusBar.background": "#f6f8fa",
+    "editor.lineHighlightBackground": "#f6f8fa80",
+    "editor.selectionBackground": "#0969da30",
+    "editor.findMatchBackground": "#fb8500aa",
+    "editor.findMatchHighlightBackground": "#fb850044",
+    "editorCursor.foreground": "#0969da",
+    "editorWhitespace.foreground": "#d1d9e0",
+    "editorIndentGuide.background": "#d1d9e0",
+    "editorIndentGuide.activeBackground": "#0969da",
+    "tab.activeBackground": "#ffffff",
+    "tab.inactiveBackground": "#f6f8fa",
+    "editorGroupHeader.tabsBackground": "#f6f8fa",
+    "editor.wordHighlightBackground": "#0969da20",
+    "editor.wordHighlightStrongBackground": "#0969da30"
+  },
+
+  // === TOKEN COLOR CUSTOMIZATIONS ===
+  "editor.tokenColorCustomizations": {
+    "comments": "#6e7781",
+    "keywords": "#cf222e",
+    "strings": "#0a3069",
+    "numbers": "#0969da",
+    "types": "#8250df",
+    "functions": "#8250df",
+    "variables": "#953800",
+    "textMateRules": [
+      {
+        "scope": "entity.name.function",
+        "settings": {
+          "foreground": "#8250df",
+          "fontStyle": "bold"
+        }
+      },
+      {
+        "scope": "variable.parameter",
+        "settings": {
+          "foreground": "#953800"
+        }
+      },
+      {
+        "scope": "string.quoted",
+        "settings": {
+          "foreground": "#0a3069"
+        }
+      },
+      {
+        "scope": "constant.numeric",
+        "settings": {
+          "foreground": "#0969da"
+        }
+      },
+      {
+        "scope": "keyword.control",
+        "settings": {
+          "foreground": "#cf222e",
+          "fontStyle": "bold"
+        }
+      }
+    ]
+  },
+
+  // === PERFORMANCE & BEHAVIOR ===
+  "files.autoSave": "onFocusChange",
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit",
+    "source.organizeImports": "explicit"
+  },
+
+  // === CURSOR-SPECIFIC FEATURES ===
+  "cursor.chat.openOnStartup": false,
+  "cursor.copilot.enableAutoImport": true,
+  "cursor.chat.showWelcomeMessage": false,
+
+  // === ADVANCED INTELLISENSE ===
+  "typescript.suggest.autoImports": true,
+  "typescript.updateImportsOnFileMove.enabled": "always",
+  "javascript.suggest.autoImports": true,
+  "javascript.updateImportsOnFileMove.enabled": "always",
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "javascript.preferences.importModuleSpecifier": "relative",
+
+  // === CODE LENS & HINTS ===
+  "editor.codeLens": true,
+  "editor.inlayHints.enabled": "onUnlessPressed",
+  "typescript.inlayHints.parameterNames.enabled": "literals",
+  "typescript.inlayHints.functionLikeReturnTypes.enabled": true,
+  "javascript.inlayHints.parameterNames.enabled": "literals",
+  "javascript.inlayHints.functionLikeReturnTypes.enabled": true,
+
+  // === ADVANCED EDITOR FEATURES ===
+  "editor.linkedEditing": true,
+  "editor.matchBrackets": "always",
+  "editor.autoClosingBrackets": "always",
+  "editor.autoClosingQuotes": "always",
+  "editor.autoSurround": "languageDefined",
+  "editor.colorDecorators": true,
+  "editor.gotoLocation.multipleDefinitions": "goto",
+  "editor.gotoLocation.multipleReferences": "goto",
+
+  // === PERFORMANCE OPTIMIZATIONS ===
+  "extensions.ignoreRecommendations": false,
+  "telemetry.telemetryLevel": "off",
+  "update.showReleaseNotes": false,
+  "workbench.settings.enableNaturalLanguageSearch": false,
+  "search.smartCase": true,
+  "search.globalFindClipboard": true,
+
+  // === LANGUAGE SPECIFIC SETTINGS ===
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    }
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    }
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  // === ADVANCED CURSOR FEATURES ===
+  "cursor.cpp.disabledLanguages": [],
+  "cursor.general.enableWindowControlsOverlay": true,
+
+  // === SECRET PRODUCTIVITY TRICKS ===
+  "editor.multiCursorModifier": "ctrlCmd",
+  "editor.find.autoFindInSelection": "multiline",
+  "editor.renameOnType": true,
+  "editor.stickyScroll.enabled": true,
+  "editor.unicodeHighlight.ambiguousCharacters": false,
+  "editor.bracketPairColorization.independentColorPoolPerBracketType": true,
+  "workbench.activityBar.location": "hidden",
+
+  // === ADDITIONAL PRODUCTIVITY SETTINGS ===
+  "editor.suggest.insertMode": "replace",
+  "editor.acceptSuggestionOnCommitCharacter": false,
+  "editor.acceptSuggestionOnEnter": "on",
+  "editor.suggestSelection": "first",
+  "editor.tabCompletion": "on",
+  "editor.snippetSuggestions": "top",
+  "editor.quickSuggestions": {
+    "other": true,
+    "comments": false,
+    "strings": true
+  },
+
+  // === FILE MANAGEMENT ===
+  "files.trimTrailingWhitespace": true,
+  "files.trimFinalNewlines": true,
+  "files.insertFinalNewline": true,
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true,
+    "**/node_modules": true,
+    "**/.vscode": false
+  },
+
+  // === SEARCH & REPLACE ===
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/bower_components": true,
+    "**/*.code-search": true,
+    "**/.git": true
+  },
+
+  // === WORKBENCH ENHANCEMENTS ===
+  "workbench.commandPalette.history": 50,
+  "workbench.editor.enablePreview": false,
+  "workbench.editor.enablePreviewFromQuickOpen": false,
+  "workbench.startupEditor": "newUntitledFile",
+  "workbench.editor.closeOnFileDelete": true,
+  "workbench.editor.highlightModifiedTabs": true
+}

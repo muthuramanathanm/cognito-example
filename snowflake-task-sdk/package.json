@@ -4,6 +4,9 @@
   "description": "Node.js SDK for Snowflake task automation with validation, execution, and monitoring",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": {
+    "snowflake-task-sdk": "dist/cli.js"
+  },
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
@@ -44,5 +47,8 @@
   "files": [
     "dist/",
     "README.md"
-  ]
+  ],
+  "publishConfig": {
+    "registry": "https://npm.autodesk.com/artifactory/api/npm/autodesk-npm/"
+  }
 }

@@ -1,0 +1,89 @@
+<h1>{{title}} API Documentation</h1>
+
+<ac:structured-macro ac:name="info">
+  <ac:rich-text-body>
+    <p><strong>Version:</strong> {{version}}</p>
+    <p><strong>Last Updated:</strong> {{lastUpdated}}</p>
+    <p><strong>Base URL:</strong> <code>{{baseUrl}}</code></p>
+  </ac:rich-text-body>
+</ac:structured-macro>
+
+<h2>Overview</h2>
+<p>{{description}}</p>
+
+<h2>Authentication</h2>
+<p>This API uses {{authType}} authentication.</p>
+
+<ac:structured-macro ac:name="code">
+  <ac:parameter ac:name="language">bash</ac:parameter>
+  <ac:plain-text-body><![CDATA[
+curl -X GET "{{baseUrl}}/endpoint" \
+  -H "Authorization: {{authExample}}" \
+  -H "Accept: application/json"
+  ]]></ac:plain-text-body>
+</ac:structured-macro>
+
+<h2>Endpoints</h2>
+
+<table>
+  <tr>
+    <th>Method</th>
+    <th>Endpoint</th>
+    <th>Description</th>
+    <th>Auth Required</th>
+  </tr>
+  {{#each endpoints}}
+  <tr>
+    <td><code>{{method}}</code></td>
+    <td><code>{{path}}</code></td>
+    <td>{{description}}</td>
+    <td>{{#if authRequired}}✅{{else}}❌{{/if}}</td>
+  </tr>
+  {{/each}}
+</table>
+
+<h2>Request/Response Examples</h2>
+
+{{#each examples}}
+<h3>{{title}}</h3>
+<p>{{description}}</p>
+
+<h4>Request</h4>
+<ac:structured-macro ac:name="code">
+  <ac:parameter ac:name="language">{{requestLanguage}}</ac:parameter>
+  <ac:plain-text-body><![CDATA[{{requestCode}}]]></ac:plain-text-body>
+</ac:structured-macro>
+
+<h4>Response</h4>
+<ac:structured-macro ac:name="code">
+  <ac:parameter ac:name="language">json</ac:parameter>
+  <ac:plain-text-body><![CDATA[{{responseCode}}]]></ac:plain-text-body>
+</ac:structured-macro>
+{{/each}}
+
+<h2>Error Handling</h2>
+
+<table>
+  <tr>
+    <th>Status Code</th>
+    <th>Error Type</th>
+    <th>Description</th>
+  </tr>
+  {{#each errorCodes}}
+  <tr>
+    <td><code>{{code}}</code></td>
+    <td>{{type}}</td>
+    <td>{{description}}</td>
+  </tr>
+  {{/each}}
+</table>
+
+<h2>Rate Limiting</h2>
+<p>{{rateLimitInfo}}</p>
+
+<h2>Support</h2>
+<p>For support, please contact: {{supportEmail}}</p>
+
+<ac:structured-macro ac:name="children">
+  <ac:parameter ac:name="all">true</ac:parameter>
+</ac:structured-macro>

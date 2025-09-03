@@ -1,0 +1,27 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+    {
+        "label": "Run MCP Server",
+        "type": "shell",
+        "command": "python",
+        "args": [
+            "-m",
+            "mcp_server_time",
+            "--local-timezone=America/Los_Angeles"
+        ],
+        "group": "build",
+        "problemMatcher": []
+    },
+    {
+        "label": "Run MCP Git Server",
+        "type": "shell",
+        "command": "uvx",
+        "args": [
+            "mcp-server-git"
+        ],
+        "group": "build",
+        "problemMatcher": []
+    }
+  ]
+}

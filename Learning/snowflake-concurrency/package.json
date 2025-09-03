@@ -1,0 +1,22 @@
+{
+  "name": "test-concurrentjob",
+  "version": "0.0.1",
+  "description": "Test",
+  "main": "index.js",
+  "scripts": {
+    "start": "node snowflake-concurrent-update.js",
+    "dev": "STAGE=stg ENV_SDK=STG AWS_REGION=us-west-2 node inspect index.js",
+    "local-etoe": "sh bin/local-etoe.sh",
+    "lint-report": "eslint ./lib ./tests ./*.js -f node_modules/eslint-detailed-reporter/lib/detailed.js -o ./lint/index.html",
+    "lint": "eslint ./lib ./tests ./*.js -f table",
+    "test": "jest --verbose --coverage -c jest.config.unit.js",
+    "integration": "jest --verbose --coverage -c jest.config.integration.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "TBD"
+  },
+  "dependencies": {
+    "snowflake-sdk": "1.6.11"
+  }
+}

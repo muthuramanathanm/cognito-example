@@ -1,0 +1,299 @@
+@Library('mercury-pipeline-library@master') _
+
+library identifier: 'mercury-pipeline-library@master', retriever: modernSCM(
+  [$class: 'GitSCMSource',
+   remote: 'https://git.autodesk.com/PWS/mercury-pipeline-library.git',
+   credentialsId: 'local-svc_p_ors'])
+
+// Updated to match PWS Jenkins integration patterns
+
+pipeline {
+    agent any
+    
+    parameters {
+        choice(
+            name: 'ENVIRONMENT',
+            choices: ['PROD', 'STG', 'DEV'],
+            description: 'Select deployment environment'
+        )
+        booleanParam(
+            name: 'DRY_RUN',
+            defaultValue: false,
+            description: 'Run in dry-run mode (validation only)'
+        )
+    }
+    
+    environment {
+        // Snowflake credentials - stored in Jenkins credentials store
+        SNOWFLAKE_USER = credentials('snowflake-user')
+        SNOWFLAKE_PASSWORD = credentials('snowflake-password')
+        SNOWFLAKE_ACCOUNT = credentials('snowflake-account')
+        
+        // Environment-specific settings
+        SNOWFLAKE_WAREHOUSE = 'PWS_RT_SUBS_WH_STG'
+        SNOWFLAKE_DATABASE = 'ADP_WORKSPACES'
+        SNOWFLAKE_SCHEMA = 'PARTNER_WEB_SERVICES_PRIVATE'
+        SNOWFLAKE_ROLE = 'ADP_PARTNER_WEB_SERVICES_SYSADMIN_GROUP'
+        
+        // Python settings
+        PYTHONPATH = "${WORKSPACE}"
+    }
+    
+    triggers {
+        // Schedule to run every 2 hours (same as original task)
+        cron('0 */2 * * *')
+        
+        // Poll SCM every 5 minutes for changes (for Git push triggers)
+        pollSCM('H/5 * * * *')
+        
+        // GitHub webhook trigger (if webhooks are configured)
+        githubPush()
+        
+        // Updated: $(date) - Added automatic Git push triggers
+    }
+    
+    options {
+        // Keep build logs for 30 days
+        buildDiscarder(logRotator(daysToKeepStr: '30', numToKeepStr: '50'))
+        
+        // Timeout after 30 minutes
+        timeout(time: 30, unit: 'MINUTES')
+        
+        // Prevent concurrent builds
+        disableConcurrentBuilds()
+        
+        // Add timestamps to console output
+        timestamps()
+    }
+    
+    stages {
+        stage('Setup') {
+            steps {
+                script {
+                    echo "🚀 Starting Renewal Opportunity Sync Pipeline"
+                    echo "Environment: ${params.ENVIRONMENT}"
+                    echo "Dry Run: ${params.DRY_RUN}"
+                    echo "Build Number: ${BUILD_NUMBER}"
+                    echo "Job Name: ${JOB_NAME}"
+                    
+                    // Set environment-specific warehouse
+                    if (params.ENVIRONMENT == 'PROD') {
+                        env.SNOWFLAKE_WAREHOUSE = 'PWS_RT_SUBS_WH_PROD'
+                    } else if (params.ENVIRONMENT == 'STG') {
+                        env.SNOWFLAKE_WAREHOUSE = 'PWS_RT_SUBS_WH_STG' 
+                    } else {
+                        env.SNOWFLAKE_WAREHOUSE = 'PWS_RT_SUBS_WH_DEV'
+                    }
+                }
+            }
+        }
+        
+        stage('Install Dependencies') {
+            steps {
+                script {
+                    echo "📦 Installing Python dependencies..."
+                    sh '''
+                        python3 -m pip install --user --upgrade pip
+                        python3 -m pip install --user snowflake-connector-python
+                    '''
+                }
+            }
+        }
+        
+        stage('Validate Connection') {
+            steps {
+                script {
+                    echo "🔍 Validating Snowflake connection..."
+                    sh '''
+                        python3 -c "
+import snowflake.connector
+import os
+try:
+    conn = snowflake.connector.connect(
+        user=os.getenv('SNOWFLAKE_USER'),
+        password=os.getenv('SNOWFLAKE_PASSWORD'),
+        account=os.getenv('SNOWFLAKE_ACCOUNT'),
+        warehouse=os.getenv('SNOWFLAKE_WAREHOUSE'),
+        database=os.getenv('SNOWFLAKE_DATABASE'),
+        schema=os.getenv('SNOWFLAKE_SCHEMA'),
+        role=os.getenv('SNOWFLAKE_ROLE')
+    )
+    print('✅ Snowflake connection successful')
+    conn.close()
+except Exception as e:
+    print(f'❌ Snowflake connection failed: {e}')
+    exit(1)
+"
+                    '''
+                }
+            }
+        }
+        
+        stage('Deploy Stored Procedure') {
+            when {
+                not { params.DRY_RUN }
+            }
+            steps {
+                script {
+                    echo "📝 Deploying stored procedure and log table..."
+                    sh '''
+                        # Create log table first
+                        python3 -c "
+import snowflake.connector
+import os
+
+conn = snowflake.connector.connect(
+    user=os.getenv('SNOWFLAKE_USER'),
+    password=os.getenv('SNOWFLAKE_PASSWORD'),
+    account=os.getenv('SNOWFLAKE_ACCOUNT'),
+    warehouse=os.getenv('SNOWFLAKE_WAREHOUSE'),
+    database=os.getenv('SNOWFLAKE_DATABASE'),
+    schema=os.getenv('SNOWFLAKE_SCHEMA'),
+    role=os.getenv('SNOWFLAKE_ROLE')
+)
+
+cursor = conn.cursor()
+
+# Execute log table creation
+with open('tasks/renewal-opportunity-sync/sql/log_table_ddl.sql', 'r') as f:
+    sql = f.read()
+    cursor.execute(sql)
+    print('✅ Log table created/updated')
+
+# Execute stored procedure creation
+with open('tasks/renewal-opportunity-sync/sql/stored_procedure.sql', 'r') as f:
+    sql = f.read()
+    cursor.execute(sql)
+    print('✅ Stored procedure created/updated')
+
+cursor.close()
+conn.close()
+"
+                    '''
+                }
+            }
+        }
+        
+        stage('Execute Sync') {
+            when {
+                not { params.DRY_RUN }
+            }
+            steps {
+                script {
+                    echo "⚡ Executing renewal opportunity sync..."
+                    sh "python3 tasks/renewal-opportunity-sync/scripts/execute_renewal_sync.py ${params.ENVIRONMENT}"
+                }
+            }
+        }
+        
+        stage('Generate Report') {
+            steps {
+                script {
+                    echo "📊 Generating execution report..."
+                    sh '''
+                        python3 -c "
+import snowflake.connector
+import os
+from datetime import datetime
+
+conn = snowflake.connector.connect(
+    user=os.getenv('SNOWFLAKE_USER'),
+    password=os.getenv('SNOWFLAKE_PASSWORD'),
+    account=os.getenv('SNOWFLAKE_ACCOUNT'),
+    warehouse=os.getenv('SNOWFLAKE_WAREHOUSE'),
+    database=os.getenv('SNOWFLAKE_DATABASE'),
+    schema=os.getenv('SNOWFLAKE_SCHEMA'),
+    role=os.getenv('SNOWFLAKE_ROLE')
+)
+
+cursor = conn.cursor()
+
+# Get recent execution stats
+cursor.execute('''
+    SELECT 
+        DATE(execution_start) as execution_date,
+        COUNT(*) as total_executions,
+        SUM(CASE WHEN status = 'SUCCESS' THEN 1 ELSE 0 END) as successful_executions,
+        SUM(CASE WHEN status = 'FAILED' THEN 1 ELSE 0 END) as failed_executions,
+        AVG(rows_affected) as avg_rows_affected
+    FROM ADP_WORKSPACES.PARTNER_WEB_SERVICES_PRIVATE.TASK_EXECUTION_LOG 
+    WHERE task_name = 'SP_SYNC_RENEWAL_OPPORTUNITY_NUMBERS'
+    AND execution_start >= DATEADD(day, -7, CURRENT_DATE())
+    GROUP BY DATE(execution_start)
+    ORDER BY execution_date DESC
+    LIMIT 7
+''')
+
+results = cursor.fetchall()
+print('\\n📈 Execution Summary (Last 7 Days):')
+print('Date       | Total | Success | Failed | Avg Rows')
+print('-----------|-------|---------|--------|----------')
+for row in results:
+    print(f'{row[0]} | {row[1]:5d} | {row[2]:7d} | {row[3]:6d} | {row[4] or 0:8.0f}')
+
+cursor.close()
+conn.close()
+"
+                    '''
+                }
+            }
+        }
+    }
+    
+    post {
+        always {
+            script {
+                echo "🔄 Pipeline completed"
+                
+                // Archive logs
+                archiveArtifacts artifacts: '*.log', allowEmptyArchive: true
+                
+                // Clean workspace
+                cleanWs()
+            }
+        }
+        
+        success {
+            script {
+                echo "✅ Renewal opportunity sync completed successfully!"
+                
+                // Send success notification (customize as needed)
+                emailext (
+                    subject: "✅ Renewal Sync Success - Build #${BUILD_NUMBER}",
+                    body: """
+Renewal Opportunity Sync completed successfully!
+
+Environment: ${params.ENVIRONMENT}
+Build Number: ${BUILD_NUMBER}
+Duration: ${currentBuild.durationString}
+
+View details: ${BUILD_URL}
+                    """,
+                    to: "${env.BUILD_USER_EMAIL ?: 'pws-team@company.com'}"
+                )
+            }
+        }
+        
+        failure {
+            script {
+                echo "❌ Pipeline failed!"
+                
+                // Send failure notification
+                emailext (
+                    subject: "❌ Renewal Sync Failed - Build #${BUILD_NUMBER}",
+                    body: """
+Renewal Opportunity Sync failed!
+
+Environment: ${params.ENVIRONMENT}
+Build Number: ${BUILD_NUMBER}
+Duration: ${currentBuild.durationString}
+Error: ${currentBuild.description ?: 'Check console logs'}
+
+View details: ${BUILD_URL}console
+                    """,
+                    to: "${env.BUILD_USER_EMAIL ?: 'pws-team@company.com'}"
+                )
+            }
+        }
+    }
+}

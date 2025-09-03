@@ -43,6 +43,11 @@ export declare class SnowflakeTaskSDK {
     /**
      * Create a simple task configuration
      */
+    /**
+     * Discover all task directories in a given directory
+     * Now supports both task.json mode and simple SQL-only mode
+     */
+    discoverTasks(tasksDir: string): Promise<string[]>;
     static createTaskConfig(options: {
         description: string;
         owner: string;

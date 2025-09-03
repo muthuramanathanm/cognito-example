@@ -8,8 +8,8 @@ const app = express();
 app.use(bodyParser.json());
 
 const poolData = {
-    UserPoolId: 'us-east-1_B5C7hp1c1',
-    ClientId: '64ckclp071ml7rtrsjep9vsuj5',
+    UserPoolId: 'us-east-1_WUJFlJNvm',
+    ClientId: '4lavpgfmjdapie7qbdeeqi7a3h',
 };
 
 const userPool = new AmazonCognitoIdentity.CognitoUserPool(poolData);

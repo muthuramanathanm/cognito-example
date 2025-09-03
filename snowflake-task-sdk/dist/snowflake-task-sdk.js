@@ -1,9 +1,34 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || function (mod) {
+    if (mod && mod.__esModule) return mod;
+    var result = {};
+    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
+    __setModuleDefault(result, mod);
+    return result;
+};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SnowflakeTaskSDK = void 0;
+const fs = __importStar(require("fs/promises"));
+const path = __importStar(require("path"));
 const winston_1 = __importDefault(require("winston"));
 const snowflake_executor_1 = require("./snowflake-executor");
 const task_executor_1 = require("./task-executor");
@@ -166,6 +191,44 @@ class SnowflakeTaskSDK {
     /**
      * Create a simple task configuration
      */
+    /**
+     * Discover all task directories in a given directory
+     * Now supports both task.json mode and simple SQL-only mode
+     */
+    async discoverTasks(tasksDir) {
+        try {
+            const entries = await fs.readdir(tasksDir, { withFileTypes: true });
+            const tasks = [];
+            for (const entry of entries) {
+                if (entry.isDirectory()) {
+                    const taskPath = path.join(tasksDir, entry.name);
+                    const taskConfigPath = path.join(taskPath, "task.json");
+                    const sqlDir = path.join(taskPath, "sql");
+                    const mainSqlPath = path.join(sqlDir, "main.sql");
+                    try {
+                        // Check if it has task.json (original mode)
+                        await fs.access(taskConfigPath);
+                        tasks.push(taskPath);
+                    }
+                    catch {
+                        try {
+                            // Check if it has sql/main.sql (simplified mode)
+                            await fs.access(mainSqlPath);
+                            tasks.push(taskPath);
+                        }
+                        catch {
+                            // Skip directories without task.json or sql/main.sql
+                        }
+                    }
+                }
+            }
+            return tasks.sort();
+        }
+        catch (error) {
+            this.logger.error(`Failed to discover tasks: ${error}`);
+            return [];
+        }
+    }
     static createTaskConfig(options) {
         return {
             description: options.description,

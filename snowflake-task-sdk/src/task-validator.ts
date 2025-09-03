@@ -121,6 +121,8 @@ export class TaskValidator {
     result: ValidationResult
   ): Promise<void> {
     const configPath = path.join(taskPath, "task.json");
+    const sqlDir = path.join(taskPath, "sql");
+    const mainSqlPath = path.join(sqlDir, "main.sql");
 
     try {
       await fs.access(configPath);
@@ -155,7 +157,14 @@ export class TaskValidator {
         "code" in error &&
         (error as any).code === "ENOENT"
       ) {
-        result.errors.push(`❌ Missing task.json`);
+        // Check if this is task.json-free mode (has sql/main.sql)
+        try {
+          await fs.access(mainSqlPath);
+          this.logger.info(`   ✅ task.json-free mode: Using sql/main.sql`);
+          // Skip task.json validation in simple mode
+        } catch {
+          result.errors.push(`❌ Missing task.json and sql/main.sql`);
+        }
       } else if (error instanceof SyntaxError) {
         result.errors.push(`❌ task.json: Invalid JSON - ${error.message}`);
       } else {

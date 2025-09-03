@@ -1,0 +1,96 @@
+{
+  "Console Log": {
+    "prefix": ["log", "cl"],
+    "body": ["console.log('$1:', $1);"],
+    "description": "Console log with label"
+  },
+  "Console Error": {
+    "prefix": ["error", "ce"],
+    "body": ["console.error('$1:', $1);"],
+    "description": "Console error with label"
+  },
+  "Async Function": {
+    "prefix": ["afn", "async"],
+    "body": [
+      "const $1 = async ($2) => {",
+      "  try {",
+      "    $3",
+      "  } catch (error) {",
+      "    console.error('Error in $1:', error);",
+      "    throw error;",
+      "  }",
+      "};"
+    ],
+    "description": "Async arrow function with try-catch"
+  },
+  "Try Catch": {
+    "prefix": ["try", "tc"],
+    "body": [
+      "try {",
+      "  $1",
+      "} catch (error) {",
+      "  console.error('$2:', error);",
+      "  $3",
+      "}"
+    ],
+    "description": "Try-catch block"
+  },
+  "Import": {
+    "prefix": ["imp", "import"],
+    "body": ["import { $2 } from '$1';"],
+    "description": "ES6 import statement"
+  },
+  "Export": {
+    "prefix": ["exp", "export"],
+    "body": ["export { $1 };"],
+    "description": "ES6 export statement"
+  },
+  "Module Exports": {
+    "prefix": ["module", "me"],
+    "body": ["module.exports = { $1 };"],
+    "description": "CommonJS module exports"
+  },
+  "Require": {
+    "prefix": ["req", "require"],
+    "body": ["const $1 = require('$2');"],
+    "description": "CommonJS require statement"
+  },
+  "JSON Response": {
+    "prefix": ["json", "response"],
+    "body": [
+      "return {",
+      "  statusCode: $1,",
+      "  headers: {",
+      "    'Content-Type': 'application/json',",
+      "    'Access-Control-Allow-Origin': '*'",
+      "  },",
+      "  body: JSON.stringify($2)",
+      "};"
+    ],
+    "description": "API JSON response structure"
+  },
+  "Lambda Handler": {
+    "prefix": ["lambda", "handler"],
+    "body": [
+      "exports.handler = async (event, context) => {",
+      "  try {",
+      "    console.log('Event:', JSON.stringify(event, null, 2));",
+      "    ",
+      "    $1",
+      "    ",
+      "    return {",
+      "      statusCode: 200,",
+      "      body: JSON.stringify({ message: 'Success' })",
+      "    };",
+      "  } catch (error) {",
+      "    console.error('Error:', error);",
+      "    return {",
+      "      statusCode: 500,",
+      "      body: JSON.stringify({ error: error.message })",
+      "    };",
+      "  }",
+      "};"
+    ],
+    "description": "AWS Lambda handler template"
+  }
+}
