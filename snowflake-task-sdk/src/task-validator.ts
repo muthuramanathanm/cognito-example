@@ -1,0 +1,326 @@
+import fs from "fs/promises";
+import path from "path";
+import winston from "winston";
+import { TaskConfig, ValidationResult } from "./types";
+
+export class TaskValidator {
+  private logger: winston.Logger;
+
+  constructor() {
+    this.logger = winston.createLogger({
+      level: "info",
+      format: winston.format.combine(
+        winston.format.timestamp(),
+        winston.format.printf(({ timestamp, level, message }) => {
+          return `${timestamp} - ${level.toUpperCase()} - ${message}`;
+        })
+      ),
+      transports: [new winston.transports.Console()],
+    });
+  }
+
+  async validateTask(taskPath: string): Promise<ValidationResult> {
+    const taskName = path.basename(taskPath);
+    const result: ValidationResult = {
+      valid: true,
+      errors: [],
+      warnings: [],
+      taskName,
+    };
+
+    this.logger.info(`🔍 Validating task: ${taskName}`);
+
+    try {
+      // Check if task directory exists
+      const stat = await fs.stat(taskPath);
+      if (!stat.isDirectory()) {
+        result.errors.push(`❌ Task path is not a directory: ${taskPath}`);
+        result.valid = false;
+        return result;
+      }
+
+      // Validate task.json
+      await this.validateTaskConfig(taskPath, result);
+
+      // Validate SQL files
+      await this.validateSqlFiles(taskPath, result);
+
+      // Validate scripts directory
+      await this.validateScriptsDirectory(taskPath, result);
+
+      // Final validation result
+      result.valid = result.errors.length === 0;
+
+      if (result.valid) {
+        this.logger.info(`   ✅ VALIDATION PASSED`);
+        if (result.warnings.length > 0) {
+          this.logger.warn(
+            `   ⚠️  ${result.warnings.length} warnings (non-blocking)`
+          );
+        }
+      } else {
+        this.logger.error(
+          `   ❌ VALIDATION FAILED: ${result.errors.length} issues found`
+        );
+      }
+    } catch (error) {
+      result.errors.push(`❌ Unexpected error during validation: ${error}`);
+      result.valid = false;
+    }
+
+    return result;
+  }
+
+  async validateMultipleTasks(tasksDir: string): Promise<ValidationResult[]> {
+    const results: ValidationResult[] = [];
+
+    try {
+      const entries = await fs.readdir(tasksDir, { withFileTypes: true });
+      const taskDirs = entries
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name);
+
+      this.logger.info(`🔍 Validating ${taskDirs.length} tasks...`);
+      this.logger.info("=".repeat(50));
+
+      for (const taskDir of taskDirs) {
+        const taskPath = path.join(tasksDir, taskDir);
+        const result = await this.validateTask(taskPath);
+        results.push(result);
+      }
+
+      // Print summary
+      const passed = results.filter((r) => r.valid).length;
+      const failed = results.length - passed;
+
+      this.logger.info("=".repeat(50));
+      this.logger.info(`📊 VALIDATION SUMMARY:`);
+      this.logger.info(`   ✅ Passed: ${passed}`);
+      this.logger.info(`   ❌ Failed: ${failed}`);
+      this.logger.info(`   📊 Total:  ${results.length}`);
+
+      if (failed > 0) {
+        this.logger.error(`\n❌ FAILED TASKS:`);
+        results
+          .filter((r) => !r.valid)
+          .forEach((r) => {
+            this.logger.error(`   - ${r.taskName}`);
+          });
+      } else {
+        this.logger.info(`\n🎉 ALL TASKS VALIDATED SUCCESSFULLY!`);
+      }
+    } catch (error) {
+      this.logger.error(`Error validating tasks directory: ${error}`);
+    }
+
+    return results;
+  }
+
+  private async validateTaskConfig(
+    taskPath: string,
+    result: ValidationResult
+  ): Promise<void> {
+    const configPath = path.join(taskPath, "task.json");
+
+    try {
+      await fs.access(configPath);
+
+      const configContent = await fs.readFile(configPath, "utf8");
+      const config: TaskConfig = JSON.parse(configContent);
+
+      // Validate required fields
+      const requiredFields = ["description", "owner", "snowflake"];
+      for (const field of requiredFields) {
+        if (!config[field as keyof TaskConfig]) {
+          result.errors.push(
+            `❌ Missing required field in task.json: ${field}`
+          );
+        }
+      }
+
+      // Validate snowflake configuration
+      if (config.snowflake) {
+        if (
+          !config.snowflake.objects ||
+          config.snowflake.objects.length === 0
+        ) {
+          result.errors.push(`❌ No snowflake objects defined in task.json`);
+        }
+      }
+
+      this.logger.info(`   ✅ task.json: Valid JSON with required fields`);
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        "code" in error &&
+        (error as any).code === "ENOENT"
+      ) {
+        result.errors.push(`❌ Missing task.json`);
+      } else if (error instanceof SyntaxError) {
+        result.errors.push(`❌ task.json: Invalid JSON - ${error.message}`);
+      } else {
+        result.errors.push(`❌ Error reading task.json: ${error}`);
+      }
+    }
+  }
+
+  private async validateSqlFiles(
+    taskPath: string,
+    result: ValidationResult
+  ): Promise<void> {
+    const sqlDir = path.join(taskPath, "sql");
+
+    try {
+      await fs.access(sqlDir);
+
+      // Read task config to determine which SQL files to check
+      const configPath = path.join(taskPath, "task.json");
+      let sqlFilesToCheck = ["main.sql"];
+
+      try {
+        const configContent = await fs.readFile(configPath, "utf8");
+        const config: TaskConfig = JSON.parse(configContent);
+
+        // Get SQL files from config
+        if (config.snowflake?.objects) {
+          const configSqlFiles = config.snowflake.objects
+            .map((obj) => obj.sql_file)
+            .filter((file) => file);
+
+          if (configSqlFiles.length > 0) {
+            sqlFilesToCheck = configSqlFiles;
+          }
+        }
+      } catch (error) {
+        // If we can't read config, stick with main.sql
+      }
+
+      // Validate each SQL file
+      const sqlFilesFound = [];
+      for (const sqlFile of sqlFilesToCheck) {
+        const sqlPath = path.join(sqlDir, sqlFile);
+        try {
+          const content = await fs.readFile(sqlPath, "utf8");
+          const trimmedContent = content.trim();
+
+          if (!trimmedContent) {
+            result.errors.push(`❌ ${sqlFile} is empty`);
+          } else if (
+            trimmedContent.startsWith("-- TODO:") ||
+            trimmedContent.includes("TODO:")
+          ) {
+            result.warnings.push(`⚠️  ${sqlFile} contains TODO placeholders`);
+          } else {
+            sqlFilesFound.push(sqlFile);
+          }
+        } catch (error) {
+          result.errors.push(`❌ Missing or unreadable SQL file: ${sqlFile}`);
+        }
+      }
+
+      if (sqlFilesFound.length > 0) {
+        this.logger.info(`   ✅ SQL files: ${sqlFilesFound.join(", ")}`);
+      }
+
+      // Check rollback.sql (REQUIRED)
+      await this.validateRequiredSqlFile(
+        sqlDir,
+        "rollback.sql",
+        result,
+        "rollback"
+      );
+
+      // Check verify.sql (REQUIRED)
+      await this.validateRequiredSqlFile(
+        sqlDir,
+        "verify.sql",
+        result,
+        "verification"
+      );
+    } catch (error) {
+      result.errors.push(`❌ Missing sql/ directory`);
+    }
+  }
+
+  private async validateRequiredSqlFile(
+    sqlDir: string,
+    filename: string,
+    result: ValidationResult,
+    purpose: string
+  ): Promise<void> {
+    const filePath = path.join(sqlDir, filename);
+
+    try {
+      const content = await fs.readFile(filePath, "utf8");
+      const trimmedContent = content.trim();
+
+      if (!trimmedContent) {
+        result.errors.push(`❌ ${filename} is empty`);
+      } else if (
+        trimmedContent.includes("-- TODO:") &&
+        trimmedContent.includes(`TODO: Add your ${purpose}`)
+      ) {
+        result.errors.push(
+          `❌ ${filename} contains TODO placeholders - must be completed!`
+        );
+      } else {
+        // Check if it has actual SQL statements (not just comments)
+        const sqlLines = trimmedContent
+          .split("\n")
+          .map((line) => line.trim())
+          .filter((line) => line && !line.startsWith("--"));
+
+        if (sqlLines.length === 0) {
+          result.errors.push(
+            `❌ ${filename} has no SQL statements (only comments)`
+          );
+        } else {
+          this.logger.info(
+            `   ✅ ${filename}: ${sqlLines.length} SQL statements`
+          );
+        }
+      }
+    } catch (error) {
+      result.errors.push(
+        `❌ Missing ${filename} - REQUIRED for safe deployments!`
+      );
+      if (purpose === "rollback") {
+        result.errors.push(
+          `   Create rollback script that reverses all changes in main.sql`
+        );
+      } else {
+        result.errors.push(
+          `   Create verification queries to check deployment success`
+        );
+      }
+    }
+  }
+
+  private async validateScriptsDirectory(
+    taskPath: string,
+    result: ValidationResult
+  ): Promise<void> {
+    const scriptsDir = path.join(taskPath, "scripts");
+
+    try {
+      await fs.access(scriptsDir);
+
+      const entries = await fs.readdir(scriptsDir);
+      const jsFiles = entries.filter(
+        (file) => file.endsWith(".js") || file.endsWith(".ts")
+      );
+
+      if (jsFiles.length === 0) {
+        result.warnings.push(
+          `⚠️  No JavaScript/TypeScript files in scripts/ directory`
+        );
+      } else {
+        this.logger.info(
+          `   ✅ scripts/: ${jsFiles.length} JavaScript/TypeScript files`
+        );
+      }
+    } catch (error) {
+      result.warnings.push(`⚠️  Missing scripts/ directory`);
+    }
+  }
+}

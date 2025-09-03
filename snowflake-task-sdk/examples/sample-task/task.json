@@ -1,0 +1,28 @@
+{
+  "description": "Add BASE_SUBSCRIPTION_ID__C column to PWS tables",
+  "owner": "PWS Team",
+  "contact": "pws-team@autodesk.com",
+  "executable": true,
+  "schedule": "manual",
+  "environments": ["dev", "stg", "prod"],
+  "dependencies": [],
+  "snowflake": {
+    "database": "ADP_WORKSPACES",
+    "schema": "PARTNER_WEB_SERVICES_PRIVATE",
+    "objects": [
+      {
+        "type": "ddl",
+        "name": "ADD_BASE_SUBSCRIPTION_COLUMNS",
+        "sql_file": "main.sql"
+      }
+    ]
+  },
+  "monitoring": {
+    "enabled": true,
+    "alerts": {
+      "on_failure": true,
+      "on_success": false
+    }
+  },
+  "tags": ["automated", "pws", "ddl", "base-subscription-id"]
+}

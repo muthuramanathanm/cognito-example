@@ -1,0 +1,48 @@
+{
+  "name": "@autodesk/snowflake-task-sdk",
+  "version": "1.0.0",
+  "description": "Node.js SDK for Snowflake task automation with validation, execution, and monitoring",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "jest",
+    "lint": "eslint src/**/*.ts",
+    "prepublishOnly": "yarn build"
+  },
+  "keywords": [
+    "snowflake",
+    "sql",
+    "automation",
+    "task",
+    "ci-cd",
+    "validation"
+  ],
+  "author": "PWS DevOps Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "snowflake-sdk": "^1.15.0",
+    "aws-sdk": "^2.1400.0",
+    "winston": "^3.8.0",
+    "joi": "^17.9.0",
+    "glob": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/jest": "^29.5.0",
+    "@typescript-eslint/eslint-plugin": "^5.62.0",
+    "@typescript-eslint/parser": "^5.62.0",
+    "eslint": "^8.47.0",
+    "jest": "^29.6.0",
+    "ts-jest": "^29.1.0",
+    "typescript": "^4.9.0"
+  },
+  "files": [
+    "dist/",
+    "README.md"
+  ]
+}
